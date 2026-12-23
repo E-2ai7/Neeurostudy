@@ -159,7 +159,21 @@ if role == "طالب (Student)":
     
     with tab1:
         st.header("منقذ الملازم الذكي")
-        selected_subject = st.selectbox("اختر المادة:", SUBJECTS, key="pdf_subject")
+        selected_subject = st.selectbox("اختر المادة:", SUBJECTS, key="pdf_subject") 
+                # ربط ملزمة أساسيات البرمجة - الجزء الأول
+        if selected_subject == "برمجة بايثون (Python Programming)":
+            st.markdown("### الملازم المتوفرة للتحميل:")
+            try:
+                with open("البرمجة p1.pdf", "rb") as pdf_file:
+                    st.download_button(
+                        label="📥 تحميل ملزمة أساسيات البرمجة - الجزء الأول (23 صفحة)",
+                        data=pdf_file,
+                        file_name="البرمجة p1.pdf",
+                        mime="application/pdf"
+                    )
+            except FileNotFoundError:
+                st.warning("الملف غير موجود، تأكدي من اسم الملف في GitHub.")
+
         uploaded_file = st.file_uploader(
             f"ارفع ملف الملزمة لمادة {selected_subject} (PDF)",
             type=["pdf"]
