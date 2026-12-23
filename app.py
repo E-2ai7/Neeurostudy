@@ -1,34 +1,103 @@
 import streamlit as st
+import pandas as pd
 
 st.set_page_config(page_title="NeuroStudy", page_icon="🧠", layout="wide")
 
 # اختيار الثيم
 theme = st.sidebar.selectbox(
     "اختر لون المنصة (Theme):",
-    ["Baby Pink (وردي)", "Baby Blue (أزرق)", "Dark Mode (ليلي)"]
+    ["Baby Blue (سمائي فاتح)", "Baby Pink (وردي فاتح)", "Dark Mode (ليلي بارد)"]
 )
 
-if theme == "Baby Pink (وردي)":
-    bg, primary, text, heading = "#FFF5F7", "#E07A94", "#2D1A20", "#8E3B52"
-elif theme == "Baby Blue (أزرق)":
-    bg, primary, text, heading = "#F0F8FF", "#4A90D9", "#162A45", "#1D4E89"
-else:
-    bg, primary, text, heading = "#1E1E2E", "#BB86FC", "#F5F5F5", "#E0B0FF"
+if theme == "Baby Blue (سمائي فاتح)":
+    bg = "#EBF7FF"          # سمائي فاتح كلش هادئ
+    card_bg = "#FFFFFF"     # خلفية المربعات أبيض نقي
+    primary = "#5FA8D3"     # أزرق سمائي لطيف للأزرار
+    text = "#1B3A4B"        # كتابة واضحة مريحة
+    heading = "#1D5B79"     # عناوين أوضح
+    border = "#BEE3F8"      # حدود سمائية ناعمة
+    info_bg = "#DFF2FF"     # مربع الواجب سمائي فاتح
+elif theme == "Baby Pink (وردي فاتح)":
+    bg = "#FFF5F7"
+    card_bg = "#FFFFFF"
+    primary = "#E899AE"
+    text = "#4A2530"
+    heading = "#A64D68"
+    border = "#F6D5DF"
+    info_bg = "#FFE8EE"
+else:  # Dark Mode بارد ومريح مو أسود بأسود
+    bg = "#1A2332"          # كحلي-رمادي بارد
+    card_bg = "#243144"     # درجة أفتح للمربعات
+    primary = "#6BA3BE"     # أزرق بارد للأزرار
+    text = "#F0F4F8"        # كتابة بيضاء فاتحة
+    heading = "#A8D5E5"     # عناوين سمائية فاتحة
+    border = "#36475E"
+    info_bg = "#243144"
 
 st.markdown(f"""
     <style>
+    /* الخلفية العامة والنصوص */
     .stApp {{ background-color: {bg}; color: {text}; }}
-    .stApp p, .stApp label, .stApp span, .stMarkdown {{ color: {text} !important; }}
+    .stApp p, .stApp label, .stApp span, .stMarkdown, .stMarkdown p {{ color: {text} !important; }}
+    h1, h2, h3 {{ color: {heading} !important; }}
+
+    /* القائمة الجانبية */
+    [data-testid="stSidebar"] {{
+        background-color: {card_bg} !important;
+        border-left: 1px solid {border};
+    }}
+
+    /* التبويبات */
     .stTabs [data-baseweb="tab"] {{ color: {text} !important; font-weight: 600; }}
-    .stTabs [aria-selected="true"] {{ color: {heading} !important; border-bottom-color: {primary} !important; }}
+    .stTabs [aria-selected="true"] {{ color: {heading} !important; border-bottom: 3px solid {primary} !important; }}
+
+    /* الأزرار */
     .stButton>button {{
-        background-color: {primary};
-        color: white !important;
+        background-color: {primary} !important;
+        color: #FFFFFF !important;
         border-radius: 12px;
         border: none;
         font-weight: bold;
     }}
-    h1, h2, h3 {{ color: {heading} !important; }}
+
+    /* إصلاح لون القوائم المنسدلة (Selectbox) حتى ما تصير سودة */
+    [data-baseweb="select"] > div {{
+        background-color: {card_bg} !important;
+        color: {text} !important;
+        border: 1px solid {border} !important;
+        border-radius: 10px !important;
+    }}
+    [data-baseweb="select"] span, [data-baseweb="select"] div {{
+        color: {text} !important;
+    }}
+
+    /* إصلاح لون مربع رفع الملفات (File Uploader) */
+    [data-testid="stFileUploader"] section {{
+        background-color: {card_bg} !important;
+        border: 2px dashed {primary} !important;
+        border-radius: 12px !important;
+    }}
+    [data-testid="stFileUploader"] section small,
+    [data-testid="stFileUploader"] section span,
+    [data-testid="stFileUploader"] section div {{
+        color: {text} !important;
+    }}
+    [data-testid="stFileUploader"] button {{
+        background-color: {primary} !important;
+        color: #FFFFFF !important;
+        border: none !important;
+        border-radius: 8px !important;
+    }}
+
+    /* إصلاح مربع التنبيه/الواجب (Info Box) */
+    [data-testid="stAlert"] {{
+        background-color: {info_bg} !important;
+        border: 1px solid {border} !important;
+        border-radius: 12px !important;
+    }}
+    [data-testid="stAlert"] p {{
+        color: {text} !important;
+    }}
     </style>
 """, unsafe_allow_html=True)
 
@@ -42,6 +111,36 @@ SUBJECTS = [
     "اللغة الإنكليزية (English)",
     "حقوق الإنسان (Human Rights)"
 ]
+
+# الجدول الأسبوعي الحقيقي (قابل للتعديل من داخل الموقع)
+if "schedule_df" not in st.session_state:
+    st.session_state.schedule_df = pd.DataFrame([
+        {"اليوم": "السبت", "الوقت": "09:00 - 10:30", "المادة": "حقوق الإنسان والديمقراطية", "الدراسة / النوع": "مسائي - نظري", "القاعة": "قاعة 37 - قديم"},
+        {"اليوم": "السبت", "الوقت": "10:30 - 12:00", "المادة": "أساسيات البرمجة", "الدراسة / النوع": "صباحي - نظري", "القاعة": "قاعة 16 - جديد"},
+        {"اليوم": "السبت", "الوقت": "12:00 - 13:30", "المادة": "أساسيات البرمجة", "الدراسة / النوع": "صباحي - نظري", "القاعة": "قاعة 16 - جديد"},
+        {"اليوم": "السبت", "الوقت": "13:30 - 15:00", "المادة": "حقوق الإنسان والديمقراطية", "الدراسة / النوع": "مسائي - نظري", "القاعة": "حاسوب (1)"},
+        {"اليوم": "السبت", "الوقت": "15:00 - 16:30", "المادة": "أساسيات الذكاء الاصطناعي", "الدراسة / النوع": "مسائي - نظري", "القاعة": "حاسوب (1)"},
+        {"اليوم": "السبت", "الوقت": "16:30 - 18:00", "المادة": "أساسيات البرمجة", "الدراسة / النوع": "مسائي - نظري", "القاعة": "حاسوب (2)"},
+        {"اليوم": "السبت", "الوقت": "18:00 - 19:30", "المادة": "أساسيات البرمجة", "الدراسة / النوع": "مسائي - نظري", "القاعة": "حاسوب (1)"},
+
+        {"اليوم": "الأحد", "الوقت": "09:00 - 10:30", "المادة": "أساسيات الذكاء الاصطناعي", "الدراسة / النوع": "صباحي - نظري", "القاعة": "-"},
+        {"اليوم": "الأحد", "الوقت": "10:30 - 12:00", "المادة": "الرياضيات 1", "الدراسة / النوع": "صباحي - نظري", "القاعة": "حاسوب (1)"},
+        {"اليوم": "الأحد", "الوقت": "12:00 - 13:30", "المادة": "الرياضيات 1", "الدراسة / النوع": "صباحي - نظري", "القاعة": "حاسوب (1)"},
+        {"اليوم": "الأحد", "الوقت": "13:30 - 15:00", "المادة": "الرياضيات 1", "الدراسة / النوع": "مسائي - نظري", "القاعة": "حاسوب (1)"},
+        {"اليوم": "الأحد", "الوقت": "15:00 - 16:30", "المادة": "الرياضيات 1", "الدراسة / النوع": "مسائي - نظري", "القاعة": "حاسوب (1)"},
+
+        {"اليوم": "الثلاثاء", "الوقت": "09:00 - 10:30", "المادة": "الرسم الهندسي", "الدراسة / النوع": "صباحي - نظري", "القاعة": "المرسم الهندسي"},
+        {"اليوم": "الثلاثاء", "الوقت": "10:30 - 12:00", "المادة": "الرسم الهندسي", "الدراسة / النوع": "صباحي - نظري", "القاعة": "المرسم الهندسي"},
+        {"اليوم": "الثلاثاء", "الوقت": "12:00 - 13:30", "المادة": "الرسم الهندسي", "الدراسة / النوع": "مسائي - نظري", "القاعة": "المرسم الهندسي"},
+        {"اليوم": "الثلاثاء", "الوقت": "13:30 - 15:00", "المادة": "الرسم الهندسي", "الدراسة / النوع": "مسائي - نظري", "القاعة": "المرسم الهندسي"},
+
+        {"اليوم": "الخميس", "الوقت": "09:00 - 10:30", "المادة": "دوائر كهربائية", "الدراسة / النوع": "صباحي - نظري", "القاعة": "قاعة 55 - قديم"},
+        {"اليوم": "الخميس", "الوقت": "10:30 - 12:00", "المادة": "دوائر كهربائية", "الدراسة / النوع": "صباحي - نظري", "القاعة": "قاعة 55 - قديم"},
+        {"اليوم": "الخميس", "الوقت": "12:00 - 13:30", "المادة": "اللغة الإنكليزية 1", "الدراسة / النوع": "مسائي - نظري", "القاعة": "مختبر اللغة الإنكليزية"},
+        {"اليوم": "الخميس", "الوقت": "13:30 - 15:00", "المادة": "اللغة الإنكليزية 1", "الدراسة / النوع": "صباحي - نظري", "القاعة": "مختبر اللغة الإنكليزية"},
+        {"اليوم": "الخميس", "الوقت": "15:00 - 16:30", "المادة": "دوائر كهربائية", "الدراسة / النوع": "مسائي - نظري", "القاعة": "حاسوب (2)"},
+        {"اليوم": "الخميس", "الوقت": "16:30 - 18:00", "المادة": "دوائر كهربائية", "الدراسة / النوع": "مسائي - نظري", "القاعة": "قاعة 55 - قديم"},
+    ])
 
 st.title("NeuroStudy")
 st.write("منصة الدراسة الذكية لطلبة هندسة الذكاء الاصطناعي")
@@ -81,12 +180,14 @@ if role == "طالب (Student)":
             st.success(f"تم إرسال واجب مادة {hw_subject} بنجاح! سيقوم الذكاء الاصطناعي بفحص التشابه واقتراح الدرجة.")
             
     with tab3:
-        st.header("الجدول الأسبوعي")
-        st.table({
-            "اليوم": ["الأحد", "الإثنين", "الثلاثاء"],
-            "المادة": ["أساسيات الذكاء الاصطناعي", "برمجة بايثون", "الرياضيات 1"],
-            "الوقت": ["8:30 ص", "10:30 ص", "9:00 ص"]
-        })
+        st.header("الجدول الأسبوعي (قابل للتعديل)")
+        st.write("تقدرين تضغطين على أي خانة وتعدلينها مباشرةً أو تضيفين سطر جديد جوة:")
+        edited_df = st.data_editor(
+            st.session_state.schedule_df,
+            num_rows="dynamic",
+            use_container_width=True
+        )
+        st.session_state.schedule_df = edited_df
         
     with tab4:
         st.header("مؤقت الدراسة (Pomodoro)")
@@ -116,7 +217,6 @@ else:
         st.subheader("متابعة تسليمات الطلاب")
         st.table({
             "اسم الطالب": ["إيلاف محمد", "أحمد علي"],
-            "نسبة التشابه": ["5%", "82% ⚠️"],
+            "نسبة التشابه": ["5%", "82%"],
             "الدرجة المقترحة": ["9.5 / 10", "مراجعة مطلوبة"]
         })
-
